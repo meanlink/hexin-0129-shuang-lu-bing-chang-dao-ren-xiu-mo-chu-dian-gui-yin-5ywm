@@ -4,4 +4,6 @@ A client posts a JSON object with `role` and `password` to `/session`. Send the 
 
 Supply an `Idempotency-Key` for a mutation that may be retried. The same operation, role and body return the stored result. Reusing the key with a different body returns 409. An operation that fails rolls back its mutation and its reply record.
 
+The order-window scenario additionally exposes the no-audit fast read `GET /grind/orders/<touch>/window`, which returns the same report as `grind-order-window` without opening a new connection per request; see [order-window.md](order-window.md). The durable command surface for the scenario is `grind-order-window` plus the `blade-swap` operations under `POST /commands/{operation}`.
+
 `GET /health` checks the database connection without requiring a session. Request bodies are limited to 256 KiB. Keep session responses out of logs.

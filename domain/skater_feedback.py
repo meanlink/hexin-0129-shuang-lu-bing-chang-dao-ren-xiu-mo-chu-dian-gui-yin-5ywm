@@ -118,24 +118,33 @@ def values_for_filter(column, body):
 
 
 def evaluate(conn, body, role):
-    from domain.service_touches import evaluate as feedback_window
+    from domain import order_windows
     batch = read(body,'batch','code')
     now = read(body,'at','int:0:1000000')
     require(conn,'grind_batches',batch)
     events = rows(conn,"""SELECT f.*, t.skate AS service_skate FROM skater_feedback f
            JOIN service_touches t ON t.code=f.touch WHERE t.batch=? AND f.withdrawn=0
            AND f.reported<=? ORDER BY f.reported DESC,f.code""",(batch,now))
+    boards = {}
     latest = {}
     ignored = {}
     for event in events:
-        window = feedback_window(conn,{'code':event['touch']},role)
+        if event['touch'] not in boards:
+            boards[event['touch']] = order_windows.report(conn, event['touch'])
+        window = boards[event['touch']]
         key = (event['service_skate'],event['participant'])
-        if event['skate']!=event['service_skate']:
+        if window['status']!='accept_feedback':
+            ignored[event['code']] = window['status']
+        elif event['skate']!=event['service_skate']:
             ignored[event['code']] = 'skate_mismatch'
         elif not event['consent'] or event['kind']=='skipped':
             ignored[event['code']] = 'no_response_consent'
-        elif window['status']!='accept_feedback' or not window['start']<=event['reported']<=window['deadline']:
+        elif not window['start']<=event['reported']<=window['deadline']:
             ignored[event['code']] = 'outside_feedback_window'
+        elif event['code'] not in window['counted']:
+            ignored[event['code']] = next(
+                (row['verdict'] for row in window['receipts'] if row['code']==event['code']),
+                'outside_feedback_window')
         elif key in latest:
             ignored[event['code']] = 'duplicate_participant'
         else:

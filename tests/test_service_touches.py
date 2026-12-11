@@ -47,8 +47,16 @@ class ServiceTouchesTests(Scenario):
         self.assertEqual(len(self.call('revisions-grind-touch', {'code': 'TOUCH-16'})['revisions']), 1)
 
     def test_fitted_replacement_blade_rejects_old_feedback_touch(self):
-        self.call('revise-skate-pair',{'code':'SK-R6','if_revision':1,'home':'训练备件测试台'})
+        self.call('revise-skate-pair',{'code':'SK-R6','if_revision':1,'inventory':'ICE-999'})
         self.assertEqual(self.call('grind-feedback-window',{'code':'TOUCH-16'})['status'],'reissued_skate')
+
+    def test_venue_rename_keeps_followup_deadline(self):
+        for index in range(256):
+            revision = self.call('get-skate-pair', {'code': 'SK-R6'})['revision']
+            self.call('revise-skate-pair', {'code': 'SK-R6', 'if_revision': revision,
+                                            'home': f'场地{index}'})
+        result = self.call('grind-feedback-window', {'code': 'TOUCH-16'})
+        self.assertEqual((result['status'], result['deadline']), ('accept_feedback', 580))
 
     def test_service_and_repair_plan_share_correct_clock(self):
         result = self.call('grind-feedback-window', {'code': 'TOUCH-16'})

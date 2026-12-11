@@ -11,6 +11,7 @@
 ```sh
 python3 -m app seed
 python3 -m app demo
+python3 -m app order-window
 python3 -m app call grind-feedback-window --role viewer --body '{"code":"TOUCH-16"}'
 python3 -m unittest
 docker compose up -d --build --wait
@@ -28,8 +29,11 @@ curl http://127.0.0.1:19838/health
 | 归还与试滑触点 | `grind-feedback-window` | 合并同一副冰刀与修磨版本，仅已复查服务可产生回访窗。 |
 | 修磨回访证据 | `attribute-grind-batch` | 按回访时钟和冰刀实物码排除重复与越窗回答，分类修磨满意度。 |
 | 轮检阈值规则 | `recommend-next-skate-check` | 结合实时余量和批次回访阈值，给当前滑具安排下次复检。 |
+| 借刀牌换挂 | `grind-order-window` | 查原磨单的截止、借刀牌封存状态与逐单收件结论；场地改名不改变截止。 |
 
 在线算法采用阶段时钟连接、超窗去重和小样本保守阈值。有效记录、修订证据和操作回执经 SQLite WAL 持久化；命令执行和审计提交在同一事务。接口可用相应 `get-*`、`browse-*` 和 `revisions-*` 命令复核旧值与修订来源。
+
+借刀牌换挂与原磨单收件见 [原磨单回访窗](docs/order-window.md)：截止只认交刀时刻与交班时钟，场地名改多少次都不变；借刀牌换挂期间的原话单暂收、封牌到交班，认清刀后按换刀记录分账。
 
 `fixtures/day.json` 包含虚构业务样例、操作和预期响应。第二次运行 `seed` 保留在线修订。`demo` 使用独立临时数据库并逐步输出 JSON。
 

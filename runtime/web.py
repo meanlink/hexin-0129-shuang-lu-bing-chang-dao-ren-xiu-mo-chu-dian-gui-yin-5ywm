@@ -48,6 +48,13 @@ class Handler(BaseHTTPRequestHandler):
         role = auth.identify(self.headers.get("Authorization"))
         if method == "GET" and path == "/commands":
             return {"commands": dispatch.list_for(role)}
+        if method == "GET" and path.startswith("/grind/orders/"):
+            # 柜台快查：无审计写入、无每请求新连接，交刀后查原磨单的 4ms SLO。
+            from domain import order_windows
+            parts = path.split("/")
+            if len(parts) != 5 or parts[4] != "window":
+                raise BusinessError("Resource not found", 404)
+            return order_windows.fast_window(unquote(parts[3]), storage.location())
         fields = path.split("/")
         if method != "POST" or len(fields) != 3 or fields[1] != "commands":
             raise BusinessError("Resource not found", 404)

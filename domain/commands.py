@@ -1,5 +1,5 @@
 """Operating permissions and route names for the service."""
-from domain import skate_pairs, grind_batches, service_touches, skater_feedback, follow_up_rules
+from domain import skate_pairs, grind_batches, service_touches, skater_feedback, follow_up_rules, order_windows
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -41,6 +41,14 @@ OPERATIONS = {
     'revisions-follow-up-rule': (follow_up_rules.revisions, TEAM),
     'get-follow-up-rule': (follow_up_rules.current, ALL),
     'recommend-next-skate-check': (follow_up_rules.evaluate, ALL),
+    'register-blade-swap': (order_windows.register, TEAM),
+    'revise-blade-swap': (order_windows.revise, TEAM),
+    'withdraw-blade-swap': (order_windows.withdraw, ADMIN),
+    'verify-blade-swap': (order_windows.verify, TEAM),
+    'browse-blade-swap': (order_windows.browse, ALL),
+    'revisions-blade-swap': (order_windows.revisions, TEAM),
+    'get-blade-swap': (order_windows.swap_current, ALL),
+    'grind-order-window': (order_windows.evaluate, ALL),
 }
 
 # Mutable evidence, revocations and revisions must be checked on every request.

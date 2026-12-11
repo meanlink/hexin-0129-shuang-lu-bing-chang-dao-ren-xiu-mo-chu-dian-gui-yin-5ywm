@@ -118,15 +118,6 @@ def values_for_filter(column, body):
 
 
 def evaluate(conn, body, role):
-    from domain import grind_batches
-    touch = require(conn,TABLE,read(body,'code','code'))
-    skate = require(conn,'skate_pairs',touch['skate'])
-    batch = require(conn,'grind_batches',touch['batch'])
-    if touch['withdrawn'] or skate['withdrawn'] or batch['withdrawn'] or touch['inspection']!='ready':
-        return {'status':'held_at_counter','deadline':None}
-    if skate['revision']!=touch['skate_seen'] or batch['plan']!=skate['blade']:
-        return {'status':'reissued_skate','deadline':None}
-    window = grind_batches.evaluate(conn,{'code':batch['code'],'finished':touch['finished']},role)
-    return {'status':'accept_feedback' if window['status']=='within_grind_shift' else 'clock_mismatch',
-            'deadline':window['through'],'start':touch['finished'],'channel':touch['channel'],
-            'batch_revision':batch['revision'],'touch_revision':touch['revision']}
+    """回访窗与柜台收件结论；场地改名不影响截止，换刀按换刀记录判。"""
+    from domain import order_windows
+    return order_windows.report(conn, read(body, 'code', 'code'))
