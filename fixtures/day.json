@@ -1,0 +1,162 @@
+{
+  "catalog": {
+    "skate_pairs": [
+      {
+        "code": "SK-R6",
+        "inventory": "ICE-020",
+        "blade": "rental",
+        "home": "北台练习冰",
+        "equivalent_minutes": 120,
+        "pull_from_rack": 0,
+        "next_limit": 285
+      },
+      {
+        "code": "SK-Z2",
+        "inventory": "ICE-023",
+        "blade": "rental",
+        "home": "北台练习冰",
+        "equivalent_minutes": 80,
+        "pull_from_rack": 0,
+        "next_limit": 300
+      }
+    ],
+    "grind_batches": [
+      {
+        "code": "GS-9",
+        "desk": "E-ICE",
+        "plan": "rental",
+        "date_key": "DEC-09",
+        "clock_start": 400,
+        "clock_end": 600,
+        "max_follow_up": 45,
+        "revision_note": "晚场首磨"
+      }
+    ],
+    "service_touches": [
+      {
+        "code": "TOUCH-16",
+        "batch": "GS-9",
+        "skate": "SK-R6",
+        "finished": 535,
+        "channel": "rink-exit",
+        "inspection": "ready",
+        "skate_seen": 1,
+        "station_note": "夜租换牌记录"
+      }
+    ],
+    "skater_feedback": [
+      {
+        "code": "FB-26",
+        "touch": "TOUCH-16",
+        "skate": "SK-R6",
+        "reported": 554,
+        "kind": "satisfied",
+        "participant": "H-77",
+        "trace_key": "b-254",
+        "consent": 1
+      },
+      {
+        "code": "FB-WRONG",
+        "touch": "TOUCH-16",
+        "skate": "SK-Z2",
+        "reported": 550,
+        "kind": "satisfied",
+        "participant": "H-77",
+        "trace_key": "b-200",
+        "consent": 1
+      },
+      {
+        "code": "FB-LATE",
+        "touch": "TOUCH-16",
+        "skate": "SK-R6",
+        "reported": 590,
+        "kind": "needs_review",
+        "participant": "H-77",
+        "trace_key": "b-201",
+        "consent": 1
+      }
+    ],
+    "follow_up_rules": [
+      {
+        "code": "LIMIT-S",
+        "batch": "GS-9",
+        "allow_rate": 0.25,
+        "prior_ok": 4,
+        "prior_flag": 1,
+        "samples_min": 1,
+        "guard_minutes": 75,
+        "reviewer": "夜间场长"
+      }
+    ]
+  },
+  "steps": [
+    [
+      "录入台查修磨触点可回访范围",
+      "grind-feedback-window",
+      "viewer",
+      {
+        "code": "TOUCH-16"
+      },
+      {
+        "status": "accept_feedback"
+      }
+    ],
+    [
+      "核验晚场修磨反馈归因",
+      "attribute-grind-batch",
+      "viewer",
+      {
+        "batch": "GS-9",
+        "at": 700
+      },
+      {
+        "answers": 1
+      }
+    ],
+    [
+      "前台取下次轮检优先级",
+      "recommend-next-skate-check",
+      "viewer",
+      {
+        "code": "LIMIT-S",
+        "skate": "SK-R6",
+        "at": 700
+      },
+      {
+        "status": "regular_check"
+      }
+    ],
+    [
+      "参加试滑者登记有效差评",
+      "register-grind-feedback",
+      "operator",
+      {
+        "code": "FB-NEW",
+        "touch": "TOUCH-16",
+        "skate": "SK-R6",
+        "reported": 570,
+        "kind": "needs_review",
+        "participant": "H-78",
+        "trace_key": "b-255",
+        "consent": 1
+      },
+      {
+        "revision": 1
+      }
+    ],
+    [
+      "新归因触点调整下次检修",
+      "recommend-next-skate-check",
+      "viewer",
+      {
+        "code": "LIMIT-S",
+        "skate": "SK-R6",
+        "at": 700
+      },
+      {
+        "status": "early_check",
+        "matched": 2
+      }
+    ]
+  ]
+}
